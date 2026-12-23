@@ -1,0 +1,24 @@
+@font-face{font-family:"Inclusive Sans";src:url('/studio/fonts/InclusiveSans.ttf') format('truetype');font-style:normal;font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--base:#131313;--bg:#1d1d1d;--panel:#252525;--surface:#303030;--stroke:#393939;--stroke-strong:#505050;--ink:#f1f1f1;--soft:#bababa;--active:#e9a038;--accent:#f4b65b;--paper:#f8f7f3;--corners:7px;--font:"Inclusive Sans",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.35 var(--font);margin:0}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select{border:1px solid var(--stroke-strong);border-radius:var(--corners);cursor:pointer;padding:7px 12px;min-height:36px;background:#292929;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .15s,background-color .15s,color .15s}
+button:hover,select:hover{border-color:var(--active);background-color:var(--surface)}
+button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true],.primary{background:var(--active);border-color:var(--active);color:#211705;font-weight:650}
+button.primary:hover,button[aria-pressed=true]:hover{background:#ffb957}
+input:not([type=checkbox],[type=range]){padding:7px 11px;background:var(--base);border:1px solid var(--stroke-strong);border-radius:7px}
+button.clean{background:none;border-color:transparent}
+button.clean:hover{background:var(--surface)}
+:focus-visible{outline:2px solid var(--active);outline-offset:3px}
+a{color:var(--active);text-underline-offset:3px}
+svg.icon{display:inline-block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}
+[hidden]{display:none!important}
+dialog{background:var(--panel);color:var(--ink);max-height:88dvh;max-width:min(94vw,560px);border:1px solid var(--stroke-strong);padding:24px;border-radius:13px;box-shadow:0 20px 94px #0008}
+dialog::backdrop{background:#070b0dcc}
+dialog h2{margin:0 0 15px;font-size:23px}
+dialog p{color:#ccc}
+.dialog-head{display:flex;align-items:center;gap:25px;justify-content:space-between}
+.dialog-head button{align-self:flex-start;padding:3px 8px;min-height:30px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

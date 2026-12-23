@@ -1,0 +1,153 @@
+/* One instrument, shared by Studio and the standalone Katana editor. */
+#openStrobe, #strobe button {
+  display:inline-flex; align-items:center; justify-content:center;
+  border:1px solid transparent; border-radius:7px; cursor:pointer;
+}
+#openStrobe[hidden], #strobe [hidden] {display:none!important}
+#openStrobe {
+  min-height:36px; padding:5px 8px; gap:5px; background:none; color:#d5d5d5;
+  font:550 14px/1.2 var(--font,var(--sans)); flex:none;
+}
+#openStrobe:hover {background:#292929; color:white}
+#openStrobe svg, #strobe svg {
+  width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.75;
+  stroke-linecap:round; stroke-linejoin:round; flex:none;
+}
+#openStrobe svg {color:#f4b65b}
+#strobe {
+  --pad:clamp(16px,5vw,32px); --space:clamp(14px,3vw,22px); --light:#f4b65b; --meter:var(--light);
+  background:#202020; border:1px solid #525252; border-radius:16px; padding:0;
+  color:#f4f4f4; font:500 14px/1.35 var(--font,var(--sans)); color-scheme:dark;
+  width:640px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px);
+  margin:auto; box-shadow:0 20px 85px #0009; overflow:auto;
+  scrollbar-color:#636363 transparent; scrollbar-width:thin; overscroll-behavior:contain;
+}
+#strobe::backdrop {background:#080808a6; backdrop-filter:blur(4px)}
+#strobe[data-reading=tuned] {--meter:#80e1b4}
+#strobe[data-reading=idle] {--meter:#888}
+#strobe :is(input, select, button) {
+  font:inherit; min-width:0; color:inherit; padding:6px 10px; min-height:38px;
+  border:1px solid #4b4b4b; border-radius:7px; background-color:#2a2a2a;
+  box-shadow:none; letter-spacing:normal; text-transform:none;
+}
+#strobe :is(select,button) {cursor:pointer}
+#strobe :is(select,button):enabled:hover {border-color:#888; background-color:#333}
+#strobe :is(select,button,input):focus-visible {outline:2px solid var(--light); outline-offset:2px}
+#strobe button {flex:none; padding:6px; min-width:38px}
+#strobe :disabled {opacity:.5; cursor:default}
+#strobe .st-head, #strobe .st-ref, #strobe .st-top, #strobe .st-input {
+  display:flex; align-items:center; gap:8px;
+}
+#strobe .st-head {border-bottom:1px solid #393939; padding:clamp(12px,2.4vw,18px) var(--pad)}
+#strobe h2 {margin:0 auto 0 0; font:650 20px/1.15 var(--font,var(--sans)); letter-spacing:-.03em}
+#strobe .st-ref {font-size:13px; font-weight:550; color:#bbb; gap:5px}
+#strobe #stReference {min-height:32px; width:65px; padding:3px; text-align:center; color:#eee; background:#181818}
+#strobe #stClose {color:#cbcbcb; background:none; border-color:transparent; margin-right:-8px}
+#strobe #stClose:hover {background:#353535; color:white}
+#strobe .st-body {padding:var(--space) var(--pad) var(--space); display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space)}
+#strobe #stPreset {flex:1; font-weight:570; text-overflow:ellipsis}
+#strobe .st-panel {
+  background:#111; padding:16px 26px 26px; border:1px solid #393939;
+  border-radius:10px; font-variant-numeric:tabular-nums;
+}
+.st-readout {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; min-height:116px}
+.st-readout :is(.st-left,.st-right) {display:grid; gap:4px; color:#bdbdbd; font-size:13px}
+.st-readout strong {font-weight:550; font-size:19px; color:#f2f2f2}
+.st-left small {font:inherit}
+.st-right {text-align:right}
+#strobe .st-right strong {font-size:24px; color:var(--meter)}
+.st-note {font-size:84px; font-weight:650; letter-spacing:-.06em; line-height:1}
+.st-note sub {font-size:.4em; vertical-align:baseline; margin-left:4px; color:#aaa; letter-spacing:-.02em}
+#strobe[data-reading=idle] :is(.st-note,.st-left strong) {color:var(--meter)}
+#strobe[data-reading=tuned] :is(.st-note,.st-right) {color:var(--meter)}
+.st-scale {display:flex; justify-content:space-between; color:#aaa; font-size:11px; margin-block:10px 5px}
+.st-scale > * {width:0; display:flex; justify-content:center}
+.st-scale b {color:#eee}
+.st-dial {position:relative}
+.st-ticks {
+  height:10px;
+  background:repeating-linear-gradient(90deg,#aaa 0 1px,transparent 1px 25%),
+    repeating-linear-gradient(90deg,#5c5c5c 0 1px,transparent 1px 5%) left bottom / 100% 5px no-repeat;
+  box-shadow:1px 0 #aaa;
+}
+.st-bands {display:grid; gap:3px; margin-top:6px; border-radius:3px; overflow:hidden; background:#202020}
+.st-bands i {
+  height:14px; background:repeating-linear-gradient(90deg,var(--meter) 0 50%,transparent 50% 100%) 0 0 / 12px 100%;
+}
+.st-bands i:nth-child(2) {background-size:24px 100%; opacity:.8}
+.st-bands i:nth-child(3) {background-size:48px 100%; opacity:.6}
+.st-dial::after {
+  content:""; position:absolute; inset:10px auto -5px calc(50% - 1px);
+  width:2px; background:#eee; box-shadow:0 0 0 1px #1119;
+}
+.st-needle {
+  position:absolute; left:var(--position); top:-2px; transform:translateX(-50%);
+  border:6px solid transparent; border-top:10px solid var(--meter);
+}
+#strobe:is([data-reading=idle],[data-reading=uncertain]) .st-bands {opacity:.24}
+#strobe:is([data-reading=idle],[data-reading=uncertain]) .st-needle {display:none}
+#stStrings {
+  margin-top:clamp(12px,2.5vw,18px); display:grid; gap:6px;
+  grid-template-columns:1.2fr repeat(var(--count),minmax(0,1fr));
+}
+#strobe #stStrings button {flex-direction:column; padding:4px 0; min-width:0; gap:1px; font-size:16px; font-weight:600; line-height:1.2}
+#strobe #stStrings small {font-size:11px; color:#aaa; font-weight:500}
+#strobe #stStrings button:first-child {font-size:14px}
+#strobe #stStrings button[aria-pressed=true] {border-color:#df9d41; color:var(--light); background:#3a2f20}
+#strobe #stStrings button.sounding {border-color:var(--meter); color:#171717; background:var(--meter)}
+#strobe #stStrings button.sounding small {color:inherit}
+#strobe .st-input {padding-top:clamp(12px,2.5vw,16px); border-top:1px solid #383838; gap:14px}
+#strobe #stChannel {padding-left:4px; background-color:transparent; border-color:transparent; color:#d3d3d3; max-width:72%}
+#strobe #stChannel:hover {border-color:#505050}
+#strobe .st-level {flex:1; min-width:20px; height:6px; background:#464646; border-radius:3px; overflow:hidden}
+.st-level i {display:block; height:100%; background:#82dab2; transform-origin:left; transform:scaleX(0); transition:transform 90ms linear}
+#strobe #stProblem, #stValidation {font-size:13px; color:var(--light); margin:0}
+#stCustom {display:grid; gap:12px; margin:4px 0}
+#stCustom label {display:grid; gap:5px}
+#stCustom div {display:flex; flex-wrap:wrap; gap:8px; justify-content:end}
+#strobe #stCustom button {padding-inline:11px}
+#strobe #stCustom button[type=submit] {background:var(--light); color:#241500}
+#strobe #stRemove {color:#ffa299; margin-right:auto}
+#strobe #stCustom input {background:#161616}
+#stValidation:empty {display:none}
+@media (max-width:1190px) {
+  #openStrobe span {display:none}
+  #openStrobe {width:36px; padding:0}
+}
+@media (max-width:710px) {
+  header #openStrobe {width:34px}
+}
+@media (max-width:500px) {
+  #strobe h2 {font-size:17px}
+  #strobe .st-head {gap:4px}
+  #strobe .st-panel {padding:10px 13px 19px}
+  .st-readout {min-height:88px}
+  .st-note {font-size:clamp(42px,14vw,64px)}
+  .st-readout :is(.st-left,.st-right) {font-size:12px}
+  .st-readout strong {font-size:clamp(13px,3.8vw,18px)}
+  #strobe .st-right strong {font-size:clamp(15px,4.6vw,22px)}
+  #strobe #stStrings {gap:4px}
+  #strobe #stStrings button {font-size:14px}
+  #strobe #stStrings.many {grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+  #stStrings.many button:first-child {grid-column:1/-1}
+  #strobe .st-input {gap:8px}
+}
+@media (max-width:374px) {
+  header #openStrobe {width:30px}
+  #strobe #stStrings {grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+  #stStrings button:first-child {grid-column:1/-1}
+  #strobe .st-ref {gap:3px}
+  #strobe #stReference {width:54px}
+}
+@media (max-height:650px) {
+  #strobe {--space:14px}
+  #strobe .st-head {padding-block:10px}
+  .st-readout {min-height:84px}
+}
+@media (max-height:490px) {
+  #strobe .st-head {position:sticky; top:0; background:#202020; z-index:1; padding-block:4px}
+  #strobe .st-body {gap:8px; padding-block:8px}
+  .st-readout {min-height:62px}
+  .st-note {font-size:52px}
+  .st-bands i {height:9px}
+}

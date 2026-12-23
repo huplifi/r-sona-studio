@@ -1,0 +1,278 @@
+/* Sound collections and import sheet. */
+#libraryPage, #presetDialog {
+  --open-ink: #f1f1f1;
+  --open-dim: #bcbcbc;
+  --open-rule: #3c3c3c;
+  --open-accent: #e9a038;
+  font-family: "Inclusive Sans", system-ui, sans-serif;
+  color: var(--open-ink);
+  text-align: left;
+}
+
+#libraryPage {
+  width: min(81rem, 100%);
+  min-height: 0;
+  padding: clamp(1.4rem, 4vh, 3rem) var(--edge, 1rem) 4rem;
+  margin-inline: auto;
+}
+#libraryPage .library-page-heading {
+  border: 0;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 0;
+}
+#libraryPage #startHeading {margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.45rem);}
+#libraryPage #startStatus {color: var(--open-dim); margin-top: .32rem; font-size: 1rem;}
+#libraryPage .library-tools {display: flex; flex-wrap: wrap; gap: .65rem;}
+#libraryPage .button {display: inline-flex; align-items: center; justify-content: center; min-height: 2.7rem; font-size: .96rem; gap: .5rem; padding: .62rem 1rem;}
+#libraryPage .button-primary {color: #151515; background: var(--open-accent);}
+#libraryPage .library-collections {
+  display: flex;
+  gap: clamp(.85rem, 3vw, 2.1rem);
+  margin: clamp(1.1rem, 3vh, 2rem) 0 1.65rem;
+
+}
+#libraryPage [role="tab"] {
+  padding: .62rem .85rem; border-radius: .45rem;
+  font: inherit;
+  font-weight: 540;
+  color: var(--open-dim);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#libraryPage [role="tab"]:hover {color: var(--open-ink);}
+#libraryPage [role="tab"][aria-selected="true"] {color: var(--open-accent); background: #30291f;}
+#libraryPage :is(button,input):focus-visible {outline: 2px solid var(--open-accent); outline-offset: 3px;}
+#libraryPage .recent-library header {display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem 1rem;}
+#libraryPage #recentHeading {font-size: 1.2rem; font-weight: 560; letter-spacing: -.02em;}
+#libraryPage .recent-library header span {font-size: .88rem; color: var(--open-dim);}
+#recentTones {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap: .72rem; margin-block: .9rem 1.5rem;}
+#recentTones button {
+  display: grid;
+  max-width: 24rem;
+  padding: .92rem .95rem;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .3rem .6rem;
+  border: 1px solid var(--open-rule);
+  border-radius: 7px;
+  background: #282828;
+  color: var(--open-ink);
+  text-align: left;
+  cursor: pointer;
+}
+#recentTones button strong {font-size: 1.06rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+#recentTones button span {color: var(--open-dim); font-size: .87rem; grid-column: 1 / -1;}
+#recentTones button svg {grid-column: 2; grid-row: 1; align-self: center;}
+#recentTones button:is(:hover,:focus-visible) {background: #303030; border-color: #595959; color: var(--open-accent);}
+
+/* Collapse the three generic placeholders to a single first-import action.
+   Keep the service error and empty search feedback visible independently. */
+#ownCollection .recent-library:not(:has(#recentTones > p)) > :is(.empty-library-icon,[data-import]),
+#ownCollection .recent-library:has(#recentTones:empty),
+#ownCollection:has(#libraryStatus.is-error) .recent-library,
+#ownCollection:has(#recentTones > p):not(:has(#libraryStatus.is-error)) :is(.library-workspace-layout,#libraryStatus),
+#libraryPage:has(#ownCollection:not([hidden]) #recentTones > p):not(:has(#libraryStatus.is-error)) .library-tools [data-import] {display: none;}
+#ownCollection .recent-library:has(#recentTones > p) {
+  padding: clamp(2.5rem, 9vh, 7rem) 1.3rem;
+  border: 1px solid var(--open-rule);
+  border-radius: 9px;
+  background: #202020;
+  text-align: center;
+}
+#ownCollection .recent-library:has(#recentTones > p) header {justify-content: center;}
+#ownCollection .recent-library:has(#recentTones > p) header span {display: none;}
+#ownCollection .recent-library:has(#recentTones > p) #recentHeading {font-size: 1.48rem;}
+#ownCollection #recentTones:has(> p) {display: block; max-width: 46ch; margin: .6rem auto 1.4rem; line-height: 1.55; color: var(--open-dim);}
+#libraryPage .empty-library-icon {width: 3.3rem; height: 3.3rem; color: var(--open-accent); margin-bottom: .95rem;}
+
+#libraryPage .library-workspace-layout {gap: 1.3rem; grid-template-columns: minmax(16rem,26%) minmax(0,1fr);}
+#libraryPage .library-detail, #libraryPage .library-browser {padding: 1.3rem; background: #232323; overflow-wrap: anywhere;}
+#libraryPage .library-browser .parameter-search {width: 100%; max-width: 100%;}
+#libraryPage .library-browser .parameter-search input {width: 100%; min-width: 0; background: #171717; font: 1rem "Inclusive Sans", system-ui, sans-serif;}
+#libraryPage .library-browser .parameter-search span {font-size: .79rem;}
+#libraryPage .library-browser .parameter-search input::placeholder {color: #aaa;}
+#libraryPage .library-detail-heading {display: grid; gap: 1rem; grid-template-columns: minmax(0,1fr);}
+#libraryPage .library-detail-heading h2 {font-size: 1.65rem; margin: .35rem 0;}
+#libraryPage .library-detail :is(p,small) {color: var(--open-dim); line-height: 1.45;}
+#libraryPage .library-detail-actions {justify-content: flex-start; gap: .5rem;}
+#libraryPage .library-detail-actions .button {font-size: .92rem; padding: .55rem .8rem; min-height: 2.5rem;}
+#libraryPage .master-tone-item {grid-template-columns: minmax(0,1fr) auto; gap: .32rem .5rem; padding: .85rem;}
+#libraryPage .master-tone-item :is(span,small), #libraryPage .eyebrow {font-size: .76rem; letter-spacing: .04em;}
+#libraryPage .master-tone-list {padding: .28rem; margin: .8rem -.28rem -.28rem;}
+#libraryPage .master-tone-empty {font-size: .95rem;}
+#libraryPage .library-draft-card {background: #1d1d1d; flex-wrap: wrap; padding: 1rem;}
+#libraryPage .library-draft-card .eyebrow {display: inline-block; margin-right: .55rem;}
+#libraryPage .library-draft-card strong {vertical-align: middle;}
+#libraryPage .library-draft-card p {margin-top: .4rem;}
+#libraryPage .library-revision-item {font-size: .94rem; grid-template-columns: minmax(6rem, 8rem) minmax(0,1fr) auto; padding: .72rem 0;}
+#libraryPage .library-revision-list {gap: 0;}
+
+#startPanel :is(h1,h2,p), #presetDialog :is(h2,p) {margin: 0; max-width: none;}
+#startPanel :is(h1,h2), #presetDialog h2 {line-height: 1.16; letter-spacing: -.025em; font-weight: 570;}
+#startPanel h2, #presetDialog h2 {font-size: clamp(1.45rem, 2vw, 1.88rem);}
+#startPanel p, #presetDialog p {font-size: 1rem; line-height: 1.5; color: var(--open-dim);}
+#libraryPage svg {width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;}
+#startPanel .album-header, #presetDialog :is(header,footer) {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#startPanel button, #presetDialog button {font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer;}
+#startPanel .opening-action, #presetDialog .opening-action {
+  display: inline-flex;
+  gap: .55rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: .6rem 1.08rem;
+  background: #282828;
+  border: 1px solid #474747;
+  border-radius: 7px;
+  font-size: .99rem;
+  font-weight: 530;
+}
+#startPanel .opening-primary, #presetDialog .opening-primary {
+  background: var(--open-accent);
+  color: #151515;
+  font-weight: 630;
+  border-color: transparent;
+}
+#startPanel .opening-action:hover, #presetDialog .opening-action:hover {filter: brightness(1.13);}
+#startPanel button:disabled, #presetDialog button:disabled {opacity: .52; cursor: default;}
+#startPanel button:focus-visible, #presetDialog :focus-visible {outline: 2px solid var(--open-accent); outline-offset: 3px;}
+
+#startPanel .album-bank {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 29%) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 1.2rem clamp(1.6rem, 3.6vw, 3.5rem);
+}
+#startPanel .album-art {
+  width: 100%; height: auto; aspect-ratio: 1;
+  border-radius: 7px;
+  grid-row: span 2;
+  background: #151515;
+}
+#startPanel .opening-label, #presetDialog .opening-label {
+  color: var(--open-accent);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: .79rem;
+  margin-bottom: .28rem;
+  font-weight: 550;
+}
+#millPresets {display: grid; align-self: stretch;}
+#startPanel #millPresets button {
+  display: grid;
+  grid-template-columns: 2rem 1fr 1.32fr 1.1fr 1.3rem;
+  text-align: left;
+  min-height: 3.12rem;
+  align-items: center;
+  gap: .6rem;
+  border-top: 1px solid var(--open-rule);
+  padding: .55rem .32rem;
+}
+#startPanel #millPresets button:last-child {border-bottom: 1px solid var(--open-rule);}
+#startPanel .opening-index {font-variant-numeric: tabular-nums; color: #a4a4a4; font-size: .88rem;}
+#startPanel strong {font-weight: 550; font-size: 1.06rem;}
+#startPanel :is(.preset-setup,.preset-tracks,.opening-arrow) {
+  color: var(--open-dim); font-size: .94rem;
+}
+#startPanel .preset-tracks {font-variant-numeric: tabular-nums;}
+#startPanel #millPresets button:is(:hover,:focus-visible) {background: #282828;}
+#startPanel button:is(:hover,:focus-visible) :is(.opening-arrow,strong) {color: var(--open-accent);}
+#presetDialog {
+  width: min(37rem, calc(100vw - 1.75rem));
+  max-height: calc(100dvh - 1.5rem); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: #282828;
+  padding: clamp(1.25rem, 4.5vw, 2.4rem);
+  border: 1px solid #474747;
+  border-radius: 10px;
+  box-shadow: 0 24px 64px #0007;
+}
+#presetDialog::backdrop {background: #000a;}
+#presetDialog header {flex-wrap: nowrap; justify-content: flex-start; margin-bottom: 1.4rem; overflow-wrap: anywhere;}
+#presetDialog img {border-radius: 5px;}
+#presetDialog label {display:block; font-size: .95rem; margin-bottom: .42rem;}
+#presetDialog select {width:100%; min-width:0; text-overflow:ellipsis; font: inherit; color: var(--open-ink); padding: .82rem; background: #191919; border: 1px solid #545454; border-radius: 6px;}
+#presetDialog #presetDescription {margin-top: .85rem;}
+#presetDialog #presetDetails:not(:empty) {margin-top: .52rem; color: var(--open-ink); font-size: .94rem;}
+#presetDialog #importStatus:not(:empty) {margin-top: .9rem; color: var(--open-accent);}
+#presetDialog footer {justify-content: flex-end; gap: .65rem; margin-top: 1.65rem;}
+
+@media (max-width: 970px) {
+  #libraryPage .library-page-heading {align-items: flex-start; flex-wrap: wrap;}
+  #libraryPage .library-workspace-layout {grid-template-columns: minmax(0,1fr);}
+  #libraryPage .master-tone-list {max-height: 17.5rem;}
+  #libraryPage .library-detail-actions {width: auto;}
+  #libraryPage .library-browser .parameter-search input {font-size: max(16px,1rem);}
+  #recentTones {display: flex; overflow: auto; margin: .6rem -.25rem 1rem; padding: .25rem;}
+  #recentTones button {flex: 0 0 min(82%,18rem);}
+  #startPanel .album-bank {grid-template-columns: minmax(0, 23%) 1fr;}
+  #startPanel .album-art {grid-row: auto;}
+  #startPanel .album-header {align-self: center;}
+  #startPanel #millPresets {grid-column: 1 / -1;}
+}
+@media (max-width: 675px) {
+  #libraryPage .library-page-heading {flex-direction: column;}
+  #libraryPage .library-collections {margin-bottom: 1.2rem;}
+  #libraryPage .library-detail, #libraryPage .library-browser {padding: .9rem;}
+  #libraryPage .library-detail-actions .button {flex: 1 1 auto;}
+  #libraryPage .library-revision-item {grid-template-columns: minmax(5rem, 6rem) minmax(0,1fr);}
+  #libraryPage .library-revision-item small {grid-column: 2;}
+  #libraryPage .library-collections [role=tab] {font-size: .95rem;}
+  #libraryPage .button {padding-inline: .8rem;}
+  #startPanel .album-bank {grid-template-columns: minmax(0, 29%) 1fr; gap: 1rem;}
+  #startPanel .album-header {gap: .8rem;}
+  #startPanel .album-art {align-self: center;}
+  #startPanel .opening-action, #presetDialog .opening-action {padding: .6rem .8rem; font-size: .93rem;}
+  #startPanel .opening-label {font-size: .68rem;}
+  #startPanel #millPresets button {grid-template-columns: 1.5rem 1fr auto 1.25rem; gap: .3rem .5rem; padding: .82rem 0;}
+  #startPanel .opening-index, #millPresets .opening-arrow {grid-row: 1 / 3;}
+  #millPresets .opening-arrow {grid-column: 4;}
+  #millPresets .preset-setup {grid-column: 2; grid-row: 2;}
+  #startPanel .preset-tracks {font-size: .8rem; text-align: right; grid-column: 3; grid-row: 1 / 3; max-width: 7.3rem;}
+}
+@media (max-width: 410px) {
+  #startPanel .preset-tracks {max-width: 5.7rem;}
+}
+
+/* Preset chooser keeps the current amp decision separate from the next tone. */
+#presetDialog [hidden] {display:none!important}
+#presetDialog header > div {min-width:0}
+#presetDialog #presetLive {
+  padding:1rem; margin-bottom:1.2rem;
+  background:#1b1b1b; border:1px solid #494949; border-radius:9px;
+}
+#presetDialog .preset-live-title {
+  display:flex; gap:.4rem 1rem; align-items:baseline; justify-content:space-between;
+  flex-wrap:wrap; font-size:.94rem; color:var(--open-accent);
+}
+#presetDialog .preset-live-title strong {font-weight:600; color:var(--open-ink); overflow-wrap:anywhere}
+#presetDialog .preset-live-actions {display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-top:.85rem}
+#presetDialog .preset-live-actions .opening-action {padding:.45rem; min-height:2.55rem}
+#presetDialog #presetVersions {margin-top:1rem}
+#presetDialog #presetDiscardRow {
+  display:flex; align-items:center; gap:.7rem; margin:1rem 0 0;
+  color:#ffc286; cursor:pointer; overflow-wrap:anywhere;
+}
+#presetDialog #presetDiscard {width:1.05rem; height:1.05rem; flex:none; accent-color:var(--open-accent)}
+#presetDialog footer {margin-top:1.25rem}
+#presetDialog footer .opening-action {padding-inline:.82rem}
+#presetDialog #presetCancel {margin-right:auto; border-color:transparent; color:var(--open-dim)}
+#presetDialog #presetCancel:hover {background:#353535; color:var(--open-ink)}
+#presetDialog #presetDescription {font-size:.94rem; line-height:1.45}
+@media (max-width:510px) {
+  #presetDialog footer {display:grid; grid-template-columns:1fr 1fr; gap:.55rem}
+  #presetDialog footer .opening-action {padding:.55rem .4rem; width:100%}
+  #presetDialog footer:has(:is(#presetOffline,#presetSave,#presetRead):not([hidden])) #presetConfirm {
+    grid-column:1/-1; grid-row:1;
+  }
+  #presetDialog header img {width:54px;height:54px}
+  #presetDialog .preset-live-actions .opening-action {font-size:.91rem;white-space:normal}
+}

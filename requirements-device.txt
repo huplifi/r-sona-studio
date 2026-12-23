@@ -1,0 +1,2 @@
+# Optional dependency for --transport rtmidi. Offline tools use only stdlib.
+python-rtmidi==1.5.8

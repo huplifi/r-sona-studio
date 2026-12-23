@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <script src="/studio/i18n.js"></script>
+  <script src="/studio/locales/katana.js"></script>
+  <title>Katana · R-Sona Studio</title>
+  <link rel="icon" href="/studio/logo.svg">
+  <link rel="stylesheet" href="start.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="device-panel.css">
+  <link rel="stylesheet" href="effect-icons.css">
+  <link rel="stylesheet" href="console.css">
+  <link rel="stylesheet" href="/studio/tuner.css">
+  <script type="module" src="/studio/tuner.js"></script>
+  <script src="/studio/dialogs.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="appShell" data-occupied="false" data-online="false" data-lens="tone" data-view="draft" data-preview="false">
+    <nav class="nav-rail" aria-label="Katanan näkymät">
+
+      <a class="solo-brand" href="/studio/#katana" title="Avaa R-Sona Studio"><img src="/studio/logo-full.svg" width="116" alt="R-Sona"><span>Katana</span></a>
+      <div class="nav-group primary-pages">
+        <button class="rail-button is-active" type="button" data-page="work" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="16" rx="2"/><path d="M2 11h20M8 5V3h8v2M5 8h1m3 0h1m7 0h2M6 15h12m-12 3h12"/></svg>
+          <span>Vahvistin</span>
+        </button>
+        <button class="rail-button" type="button" data-page="chain">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="8" height="12" rx="2"/><rect x="14" y="6" width="8" height="12" rx="2"/><path d="M10 12h4M5 9h2m10 0h2M6 15v-.1m12 .1v-.1"/></svg>
+          <span>Efektiketju</span>
+        </button>
+        <button class="rail-button" id="libraryButton" type="button" data-page="library">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14m5-14v14m5-14v14m4-13 4 13"/></svg>
+          <span>Soundikirjasto</span>
+        </button>
+        <button class="rail-button" type="button" data-page="device">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V3m8 5V3M5 8h14v4a7 7 0 0 1-14 0ZM12 19v3"/></svg>
+          <span>Laite</span>
+        </button>
+      </div>
+      <div class="nav-group nav-bottom">
+        <button id="openStrobe" class="tuner-trigger" type="button" aria-label="Tuner" title="Tuner" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7a6 6 0 0 0 12 0V3m-6 13v5M4.5 3h3m9 0h3m-6 18h3"/></svg><span>Tuner</span>
+        </button>
+        <select id="soloLanguage" aria-label="Language" title="Language" translate="no"></select>
+          <button type="button" class="amp-connect-button" id="ampDeckConnect" title="Katana Gen 3 · USB">
+            <i aria-hidden="true"></i><span id="ampDeckConnectLabel">Yhdistä vahvistin</span>
+          </button>
+
+        <button class="rail-button" id="settingsButton" title="Näyttöasetukset" type="button" aria-label="Näyttöasetukset" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>
+
+        </button>
+      </div>
+    </nav>
+
+    <div class="app-main">
+      <div class="work-page" id="workPage">
+      <section id="editorStartup" role="status">
+        <p id="startupText">Avataan vahvistinta…</p>
+        <button type="button" class="button" id="retryStartup" hidden>Yritä uudelleen</button>
+      </section>
+      <p class="device-notice" id="deviceNotice" role="status" hidden></p>
+      <header class="context-bar">
+        <div class="tone-identity">
+          <button class="identity-button" title="Versiohistoria ja A/B-vertailu" id="historyToggle" type="button" aria-expanded="false" aria-controls="historyPanel">
+            <span class="eyebrow" id="sourceEyebrow">MASTER TONE</span>
+            <span class="tone-name" id="toneName" translate="no">Luonnos</span>
+            <span class="revision-line"><strong id="sourceRevision"></strong> <span id="sourceSummary"></span> <span class="draft-count"></span><span class="family-count"></span></span>
+          </button>
+        </div>
+
+        <div class="view-switches">
+          <div class="axis-control">
+            <span class="axis-label">View</span>
+            <div class="segmented" role="group" aria-label="Workbench presentation">
+              <button type="button" class="is-selected" data-lens="tone" aria-pressed="true">Soundi</button>
+              <button type="button" data-lens="parameters" aria-pressed="false">Parametrit</button>
+            </div>
+          </div>
+          <div class="axis-control">
+            <span class="axis-label">Tila</span>
+            <div class="segmented state-switch" role="group" aria-label="Tone state view">
+              <button type="button" class="is-selected" data-view="draft" aria-pressed="true">Luonnos</button>
+              <button type="button" data-view="compare" aria-pressed="false">Vertaa</button>
+              <button type="button" data-view="amp" aria-pressed="false">Amp Live</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="device-identity">
+          <div class="amp-glyph" aria-hidden="true">
+            <span class="amp-handle"></span>
+            <span class="amp-panel"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="amp-grille"></span>
+          </div>
+          <div class="device-copy">
+            <button class="connection" id="refreshAmpButton" type="button" aria-label="Detect or refresh amplifier connection"><i></i><span id="connectionLabel">Offline</span></button>
+            <strong id="deviceModel">KATANA-100</strong>
+            <span id="deviceDetail">Gen 3 · local editing</span>
+          </div>
+          <div class="history-actions" aria-label="Edit history">
+            <button type="button" class="icon-button" id="undoButton" aria-label="Kumoa" title="Kumoa" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h10a6 6 0 0 1 0 12h-2M9 5l-5 5 5 5" transform="translate(0 -2)"/></svg></button>
+            <button type="button" class="icon-button" id="redoButton" aria-label="Tee uudelleen" title="Tee uudelleen" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h10a6 6 0 0 1 0 12h-2M9 5l-5 5 5 5" transform="translate(24 -2) scale(-1 1)"/></svg></button>
+          </div>
+        </div>
+          <div class="draft-tools">
+            <button type="button" id="newTone" class="button button-subtle" title="Aloita uusi puhdas soundi">+ Uusi</button>
+            <button type="button" class="button button-subtle" data-import>Tuo…</button>
+            <button type="button" class="button button-subtle" id="draftExport">Vie .tsl</button>
+            <button type="button" class="button button-primary" id="draftSave">Tallenna versio</button>
+          </div>
+      </header>
+
+      <section class="history-panel" id="historyPanel" hidden aria-label="Master Tone history">
+        <div class="history-heading">
+          <div>
+            <span class="eyebrow">REVISION HISTORY</span>
+            <h2 translate="no">Luonnos</h2>
+            <p>Revisions belong to this master tone. Recovery saves and undo steps stay out of this history.</p>
+          </div>
+          <div class="history-buttons">
+            <button class="button button-subtle" type="button" id="variantButton">A/B audition</button>
+            <button class="button button-primary" type="button" id="saveRevisionButton">Tallenna versio</button>
+          </div>
+        </div>
+        <div class="revision-timeline" id="revisionTimeline">
+        </div>
+      </section>
+
+      <section class="device-deck" aria-label="Connected amplifier controls and Amp Core snapshot">
+        <div class="hardware-row">
+          <div class="amp-location">
+            <span class="eyebrow">AMP LIVE</span>
+            <strong id="ampLocationLabel">—</strong>
+            <span class="visually-hidden">Current hardware location, not a save destination.</span>
+          </div>
+          <div class="channel-controls">
+            <button type="button" class="channel-button" data-channel="Panel">Panel</button>
+            <div class="bank-switch segmented" role="group" aria-label="Amp bank">
+              <button type="button" class="is-selected" data-bank="A" aria-pressed="true">A</button>
+              <button type="button" data-bank="B" aria-pressed="false">B</button>
+            </div>
+            <button type="button" class="channel-button" data-channel="CH1">1</button>
+            <button type="button" class="channel-button" data-channel="CH2">2</button>
+            <button type="button" class="channel-button" data-channel="CH3">3</button>
+            <button type="button" class="channel-button" data-channel="CH4">4</button>
+          </div>
+          <span class="relation-note" id="relationNote">Kanavat ovat käytettävissä USB-yhteydellä.</span>
+          <button id="copyLive" type="button" class="button button-subtle" hidden>Muokkaa vahvistimen soundia kopiona</button>
+        </div>
+
+        <button type="button" id="chainAmp" aria-expanded="false" aria-controls="ampCore">Amplifier</button>
+        <section class="amp-core" id="ampCore" aria-label="Vahvistimen säädöt">
+          <div class="amp-front">
+            <h2>Malli</h2>
+            <div class="amp-models" role="group" id="ampModels" aria-label="Vahvistinmalli"></div>
+            <button type="button" id="ampVariation" aria-pressed="false">Variation</button>
+          </div>
+          <button class="amp-core-identity" id="ampCoreIdentity" type="button">
+            <span class="amp-core-context">Vahvistin · <span id="ampCoreState">DRAFT</span></span>
+            <strong id="ampCoreModel">Brown</strong>
+            <span id="ampCoreVariation">Variation off</span>
+          </button>
+          <div class="amp-core-controls" id="ampCoreControls"></div>
+          <div class="amp-foot"><span>Katana <b>Gen 3</b></span>
+            <button type="button" id="fineTune" aria-expanded="false" aria-controls="editorShell">Tarkat säädöt</button>
+          </div>
+        </section>
+      </section>
+
+      <main class="workbench">
+        <section class="quick-fx" aria-label="Efektien pikavalinnat">
+          <div class="section-heading"><h2>Efektit</h2><button id="allEffects" type="button">Avaa efektiketju <span aria-hidden="true">→</span></button></div>
+          <div id="quickSlots"></div>
+        </section>
+        <section class="chain-section" aria-labelledby="chainTitle">
+          <div class="section-heading chain-heading">
+            <h2 id="chainTitle">Efektiketju</h2>
+            <div class="chain-tools">
+              <button type="button" id="catalogButton" title="Selaa ja mukauta kaikkia efektejä">Efektivalikoima</button>
+              <button type="button" id="showActive" aria-pressed="false" aria-controls="chain">Vain käytössä</button>
+              <button type="button" id="showInspector" aria-expanded="false" aria-controls="inspector">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.1"/></svg>Säätimen tiedot
+              </button>
+            </div>
+          </div>
+          <div id="chainRail">
+            <button type="button" class="chain-scroll" id="chainPrev" aria-label="Scroll to earlier effects" aria-controls="chain" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <div class="chain" id="chain" role="group" aria-label="Katana signal chain"></div>
+            <button type="button" class="chain-scroll" id="chainNext" aria-label="Scroll to later effects" aria-controls="chain" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="editor-shell" id="editorShell">
+          <div class="compare-sources" id="compareSources" hidden aria-label="Comparison sources">
+            <span class="compare-source">
+              <span class="compare-source-role">Muokkaat</span>
+              <strong>Luonnos</strong>
+            </span>
+            <span class="compare-arrow" aria-hidden="true">↔</span>
+            <span class="compare-source is-target">
+              <span class="compare-source-role">Vertailussa</span>
+              <strong id="compareSourceTarget">Amp Live</strong>
+            </span>
+            <span class="compare-diff-count" id="compareDiffCount"></span>
+          </div>
+          <div class="tone-view" id="toneView">
+            <div class="editor-stage">
+              <header class="stage-heading">
+                <span class="eyebrow" id="stageEyebrow">AMPLIFIER · SELECTED STAGE</span>
+                <div class="stage-heading-body">
+                  <div class="stage-control-cluster" id="stageControlCluster">
+                    <label class="state-toggle" id="stageSwitchWrap">
+                      <input type="checkbox" id="stageSwitch" checked>
+                      <span class="state-toggle-face">
+                        <svg class="state-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v7.5"/><path d="M7.1 6.7a7 7 0 1 0 9.8 0"/></svg>
+                        <b id="stageSwitchLabel">Active</b>
+                      </span>
+                    </label>
+                    <div class="retained-slot-control" id="retainedSlotControl" hidden>
+                      <span class="slot-caption">Slot</span>
+                      <div class="retained-slot-selector" id="retainedSlotSelector" role="group" aria-label="Retained effect slot"></div>
+                    </div>
+                  </div>
+                  <div class="stage-heading-detail">
+                    <div class="stage-title-row">
+                      <div class="stage-name-group">
+                        <span class="effect-heading-visual" id="stagePresentationVisual" hidden></span>
+                        <h1 id="stageTitle">Metal Core</h1>
+                        <span class="stage-alias effect-presentation-alias" id="stagePresentationAlias" hidden></span>
+                        <button class="amp-slot-inspect" id="ampSlotInspect" type="button" hidden></button>
+                      </div>
+                      <div class="stage-actions">
+                        <button class="algorithm-current" id="algorithmToggle" type="button" aria-expanded="false" aria-controls="algorithmTray">
+                          <span id="algorithmLabel">Change effect</span>
+                          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 7.5 5 5 5-5"/></svg>
+                        </button>
+                        <span class="algorithm-meta" id="algorithmMeta" hidden></span>
+                        <button class="algorithm-current view-in-effects" id="viewInEffectsButton" type="button" aria-haspopup="dialog" hidden>
+                          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m12 5 3 3m-12 9 3.8-.8 10-10a2.1 2.1 0 0 0-3-3l-10 10Z"/></svg>
+                          <span>Name &amp; icon</span>
+                        </button>
+                      </div>
+                    </div>
+                    <p id="stageSummary">The core gain structure. Changes here reshape every stage that follows.</p>
+                  </div>
+                </div>
+              </header>
+
+              <div class="algorithm-tray" id="algorithmTray" hidden aria-label="Available algorithms"></div>
+              <div class="parameter-groups" id="parameterGroups"></div>
+            </div>
+
+            <aside class="inspector" id="inspector" hidden aria-labelledby="inspectorTitle">
+              <div class="inspector-heading">
+                <span class="eyebrow">Valittu säädin</span>
+                <h2 id="inspectorTitle" translate="no">Gain</h2>
+              </div>
+              <div class="inspector-value">
+                <strong id="inspectorValue">60</strong>
+                <span id="inspectorUnit">native</span>
+              </div>
+              <div class="inspector-scale" aria-hidden="true"><i id="inspectorScaleFill"></i><b id="inspectorAmpMarker"></b></div>
+              <dl class="value-facts">
+                <div><dt>Toiminto</dt><dd id="inspectorMeaning">Preamp drive</dd></div>
+                <div><dt>Arvoalue</dt><dd id="inspectorRange">0—100</dd></div>
+                <div><dt>Luonnos</dt><dd id="inspectorDraft">60</dd></div>
+                <div><dt>Amp Live</dt><dd id="inspectorAmp">58</dd></div>
+                <div><dt>Ero</dt><dd id="inspectorDifference">+2</dd></div>
+              </dl>
+              <div class="relationship-note">
+                <span class="eyebrow">Vaikutus soundiin</span>
+                <p id="inspectorRelationship">Before EQ2, volume, delay and reverb. More gain changes their input character.</p>
+              </div>
+              <details class="protocol-details">
+                <summary>Tekniset tiedot</summary>
+                <dl>
+                  <div><dt>Stable ID</dt><dd><code id="protocolId">PRMID_PATCH_AMP_GAIN</code></dd></div>
+                  <div><dt>Native value</dt><dd><code id="protocolNative">60</code></dd></div>
+                  <div><dt>Encoding</dt><dd><code id="protocolEncoding">INTEGER1x7</code></dd></div>
+                  <div><dt>Wire</dt><dd><code id="protocolWire">0x3C</code></dd></div>
+                  <div><dt>Mapping</dt><dd><code>Gen 3 schema</code></dd></div>
+                </dl>
+              </details>
+            </aside>
+          </div>
+
+          <div class="parameters-view" id="parametersView" hidden>
+            <header class="parameters-heading">
+              <div>
+                <span class="eyebrow">Katana Gen 3</span>
+                <h1>Kaikki parametrit</h1>
+                <p>Hae säädintä nimellä tai selaa ryhmiä.</p>
+              </div>
+              <label class="parameter-search">
+                <span>Etsi säädintä</span>
+                <input type="search" id="parameterSearch" placeholder="Gain, EQ2, chain, assignment…">
+              </label>
+            </header>
+            <div class="parameters-layout">
+              <nav class="parameter-categories" id="parameterCategories" aria-label="Parameter categories"></nav>
+              <div class="parameter-table-wrap">
+                <table class="parameter-table">
+                  <thead>
+                    <tr><th>Ryhmä / säädin</th><th>Kuvaus</th><th>Arvoalue</th><th>Luonnos</th><th>Amp Live</th><th>Tila</th></tr>
+                  </thead>
+                  <tbody id="parameterTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="transaction-shelf" id="transactionShelf" aria-live="polite">
+        <div class="transaction-state">
+          <span class="transaction-symbol" aria-hidden="true"></span>
+          <div>
+            <strong id="transactionTitle">Draft differs from Amp Live</strong>
+            <span id="transactionCopy">7 Draft changes · 2 Amp-only changes · read now</span>
+          </div>
+        </div>
+        <div class="transaction-actions" id="idleActions">
+          <button class="button button-subtle" type="button" id="compareButton" aria-pressed="false" aria-controls="compareSources">Vertaa</button>
+          <button class="button button-preview" type="button" id="previewButton">Preview on amp</button>
+          <span class="action-divider" aria-hidden="true"></span>
+          <button class="button button-danger-quiet" type="button" id="writeButton">Write to A:CH2…</button>
+        </div>
+        <div class="transaction-actions" id="previewActions" hidden>
+          <span class="memory-safe" id="previewSafety">A:CH2 memory untouched</span>
+          <button class="button button-amber" type="button" id="usePreviewButton">Jätä soimaan tallentamatta</button>
+          <button class="button button-primary" type="button" id="restorePreviewButton">Palauta edellinen soundi</button>
+        </div>
+      </footer>
+      </div>
+      <section class="library-page" id="libraryPage" aria-labelledby="startHeading" hidden>
+        <header class="library-page-heading">
+          <div>
+            <h1 id="startHeading">Soundikirjasto</h1>
+            <p id="startStatus" role="status">Luetaan paikallista kirjastoa…</p>
+          </div>
+          <div class="library-tools">
+            <button type="button" class="button button-subtle" id="libraryNew">+ Uusi</button>
+            <button type="button" class="button button-subtle" id="libraryRefreshButton">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5m5 0a8 8 0 1 0-2 6"/></svg>
+              Päivitä
+            </button>
+            <button type="button" class="button button-primary" data-import>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+              Tuo tiedosto
+            </button>
+          </div>
+        </header>
+        <div class="library-collections" role="tablist" aria-label="Soundikokoelma">
+          <button type="button" role="tab" id="startLibrary" data-collection="own" aria-controls="ownCollection" aria-selected="true">Omat soundit</button>
+          <button type="button" role="tab" id="millLibraryTab" data-collection="mill" aria-controls="startPanel" aria-selected="false" tabindex="-1">The Mill Downstream</button>
+        </div>
+
+        <div id="ownCollection" role="tabpanel" aria-labelledby="startLibrary">
+          <section class="recent-library" aria-labelledby="recentHeading">
+            <svg class="empty-library-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 37V12a3 3 0 0 1 3-3h12l5 5h17a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/><path d="M14 26v4m5-7v10m5-13v16m5-12v8m5-6v4"/></svg>
+            <header><h2 id="recentHeading">Viimeksi muokatut</h2><span>Avaa suoraan editoriin</span></header>
+            <div id="recentTones"></div>
+            <button class="button button-primary" type="button" data-import>Tuo ensimmäinen soundi</button>
+          </section>
+          <p class="transaction-feedback" id="libraryStatus" role="status">Luetaan soundeja…</p>
+          <div class="library-workspace-layout">
+            <aside class="library-browser" aria-label="Kaikki omat soundit">
+              <label class="parameter-search" for="librarySearch">
+                <span>Hae soundia</span>
+                <input type="search" id="librarySearch" placeholder="Soundin nimi…" aria-controls="masterToneList">
+              </label>
+              <div class="master-tone-list" id="masterToneList" role="group" aria-label="Omat soundit"></div>
+            </aside>
+            <main class="library-detail" id="libraryDetail" aria-live="polite">
+              <div class="master-tone-empty">Valitse soundi nähdäksesi sen luonnoksen ja versiot.</div>
+            </main>
+          </div>
+        </div>
+
+        <div id="startPanel" role="tabpanel" aria-labelledby="millLibraryTab" hidden>
+          <section class="album-bank" aria-labelledby="albumHeading">
+            <img class="album-art" loading="lazy" alt="" width="360" height="360">
+            <header class="album-header">
+              <div>
+                <p class="opening-label">Katana Gen 3 · 5 soundia</p>
+                <h2 id="albumHeading">The Mill Downstream</h2>
+              </div>
+              <button type="button" class="opening-action opening-primary" data-mill aria-haspopup="dialog" disabled>Valitse soundi</button>
+            </header>
+            <div id="millPresets" aria-label="Levyn soundit" role="group"></div>
+            <a class="download-set" href="/album/Mill - Katana Gen 3.tsl" download>Download liveset (.tsl)</a>
+          </section>
+        </div>
+      </section>
+      <section id="devicePage" hidden>
+        <button class="button" type="button" id="startConnect" disabled>Yhdistä vahvistin</button>
+      </section>
+      <button id="returnChain" class="button" type="button" hidden>← Takaisin efektiketjuun</button>
+      <section class="effects-page" id="effectsPage" aria-label="Effect Browser" hidden></section>
+    </div>
+  </div>
+
+  <dialog id="appearanceDialog" aria-labelledby="appearanceTitle">
+    <header><h2 id="appearanceTitle">Name &amp; icon</h2>
+      <button id="closeAppearance" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div id="appearanceBody"></div>
+  </dialog>
+  <input type="file" id="presetFile" accept=".tsl,.json,application/json" hidden>
+  <dialog id="presetDialog" aria-labelledby="presetHeading" aria-describedby="presetDescription importStatus">
+    <form id="presetForm">
+      <header>
+        <img id="presetCover" hidden alt="" width="72" height="72">
+        <div>
+          <p class="opening-label" id="presetSource">Katana Gen 3</p>
+          <h2 id="presetHeading">Valitse soundi</h2>
+        </div>
+      </header>
+      <section id="presetLive" hidden>
+        <div class="preset-live-title"><span>Now playing</span><strong id="presetPlaying" translate="no"></strong></div>
+        <div class="preset-live-actions">
+          <button type="button" class="opening-action" id="presetKeep">Keep sound</button>
+          <button type="button" class="opening-action" id="presetRestore">Restore original</button>
+        </div>
+      </section>
+      <label for="presetChoice">Soundi</label>
+      <select id="presetChoice" required translate="no"></select>
+      <p id="presetDetails"></p>
+      <div id="presetVersions" hidden>
+        <label for="presetVersion">Version</label>
+        <select id="presetVersion"></select>
+      </div>
+      <p id="presetDescription"></p>
+      <label id="presetDiscardRow" hidden>
+        <input type="checkbox" id="presetDiscard">
+        <span>Discard unsaved edits to <strong id="presetDiscardName" translate="no"></strong></span>
+      </label>
+      <p id="importStatus" role="status"></p>
+      <footer>
+        <button class="opening-action" type="button" id="presetCancel">Peruuta</button>
+        <button class="opening-action" type="button" id="presetRead" hidden>Read amp</button>
+        <button class="opening-action" type="button" id="presetOffline" hidden>Open in editor</button>
+        <button class="opening-action" type="button" id="presetSave" hidden>Import and save</button>
+        <button class="opening-action opening-primary" type="submit" id="presetConfirm" disabled>Try in editor</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog class="modal" id="createDialog" aria-labelledby="createTitle">
+    <form method="dialog">
+      <span class="eyebrow">Katana Gen 3</span>
+      <h2 id="createTitle">Uusi soundi</h2>
+      <p id="createHelp"></p>
+      <label class="field-label" for="createName">Nimi kirjastossa</label>
+      <input class="text-field" id="createName" maxlength="64" required>
+      <p id="createError" role="status"></p>
+      <div class="modal-actions">
+        <button class="button button-subtle" value="cancel" formnovalidate>Peruuta</button>
+        <button class="button button-primary" id="createConfirm" value="save">Luo soundi</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="modal" id="revisionCopy" aria-labelledby="copyHeading">
+    <form method="dialog">
+      <span class="eyebrow">Versiohistoria</span>
+      <h2 id="copyHeading"></h2>
+      <p id="copyInfo"></p>
+      <p>Kopio avautuu uutena soundina kirjastoon. Nykyinen luonnos, sen versiot ja vahvistimen soundi säilyvät ennallaan.</p>
+      <p id="copyError" role="status"></p>
+      <div class="modal-actions">
+        <button class="button button-subtle" value="cancel">Peruuta</button>
+        <button class="button button-primary" type="button" id="makeCopy">Avaa kopiona</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="modal" id="saveRevisionDialog">
+    <form method="dialog" id="saveRevisionForm">
+      <span class="eyebrow" id="saveRevisionEyebrow">WORKING DRAFT</span>
+      <h2>Tallenna versio</h2>
+      <p id="saveRevisionDescription">This creates one retrievable milestone inside the master tone. Autosaves and undo steps remain hidden.</p>
+      <div class="change-summary">
+        <span id="saveChangeCount">Draft state</span>
+        <strong id="saveChangeSummary">The complete current tone will be saved.</strong>
+      </div>
+      <label class="field-label" for="revisionName"><span id="saveNameLabel">Revision name</span> <span>valinnainen</span></label>
+      <input class="text-field" id="revisionName" name="revisionName"  maxlength="64">
+      <label class="check-row">
+        <input type="checkbox" id="makeReference">
+        <span><strong>Käytä vertailuversiona</strong><small>Aiemmat versiot säilyvät kirjastossa.</small></span>
+      </label>
+      <div class="modal-actions">
+        <button class="button button-subtle" value="cancel">Peruuta</button>
+        <button class="button button-primary" value="save" id="confirmSaveRevision">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="writeDialog">
+    <form method="dialog" id="writeForm">
+      <span class="eyebrow">PYSYVÄ TALLENNUS VAHVISTIMEEN</span>
+      <h2>Write Draft to A:CH2?</h2>
+      <p>Tämä korvaa vahvistimeen tallennetun soundin. Nykyisestä kanavasta tehdään ensin varmuuskopio.</p>
+      <div class="destination-card"><span>Lähde</span><strong>Working Draft · Working Draft</strong><span>Kohde</span><strong>KATANA-100 · Bank A · CH2</strong></div>
+      <p class="transaction-feedback" id="writeStatus" role="status">Checking persistent-write status…</p>
+      <label class="field-label" for="writeConfirmation"><span>Kirjoita vahvistusteksti täsmälleen</span> <span id="writeConfirmationHint">required</span></label>
+      <input class="text-field confirmation-field" id="writeConfirmation" name="writeConfirmation" autocomplete="off" spellcheck="false" placeholder="WRITE A:CH2">
+      <section class="write-recovery" id="writeRecovery" hidden aria-labelledby="writeRecoveryTitle">
+        <strong id="writeRecoveryTitle">Previous write needs review</strong>
+        <p id="writeRecoveryDetail"></p>
+        <label class="field-label" for="writeAcknowledgement"><span>Acknowledgement</span> <span>does not claim success</span></label>
+        <input class="text-field confirmation-field" id="writeAcknowledgement" autocomplete="off" spellcheck="false">
+        <button class="button button-subtle" type="button" id="acknowledgeWrite">Acknowledge reviewed outcome</button>
+      </section>
+      <div class="modal-actions">
+        <button class="button button-subtle" value="cancel">Peruuta</button>
+        <button class="button button-danger" type="button" id="confirmWrite">Back up and write A:CH2</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal settings-modal" id="settingsDialog">
+    <form method="dialog" id="settingsForm">
+      <span class="eyebrow">Katana Gen 3</span>
+      <h2>Näyttöasetukset</h2>
+      <p>Nämä asetukset vaikuttavat vain editorin ulkoasuun tällä laitteella.</p>
+
+      <div class="settings-group">
+        <div class="settings-label">
+          <strong>Tekstin koko</strong>
+          <small>Säädä tekstin ja säätimien kokoa.</small>
+        </div>
+        <div class="segmented settings-scale" role="group" aria-label="Interface size" id="uiScaleControl">
+          <button type="button" data-ui-scale="0.9">90%</button>
+          <button type="button" data-ui-scale="1" class="is-selected" aria-pressed="true">100%</button>
+          <button type="button" data-ui-scale="1.15">115%</button>
+          <button type="button" data-ui-scale="1.3">130%</button>
+          <button type="button" data-ui-scale="1.5">150%</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">
+          <strong>Väljyys</strong>
+          <small>Muuta säätimien välistä tilaa.</small>
+        </div>
+        <div class="segmented settings-density" role="group" aria-label="Density" id="densityControl">
+          <button type="button" data-density="1" class="is-selected" aria-pressed="true">Väljä</button>
+          <button type="button" data-density="0.82">Tiivis</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="button button-subtle" value="reset" type="button" id="settingsReset">Palauta oletukset</button>
+        <button class="button button-primary" value="done">Valmis</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="workbench-api.js"></script>
+  <script src="editor-contract-registry.js"></script>
+  <script src="complete-editor-model.js"></script>
+  <script src="effects-page.js"></script>
+  <script src="library.js"></script>
+  <script src="device-panel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

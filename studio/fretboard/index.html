@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="/studio/i18n.js"></script>
+    <script src="locale.js"></script>
+    <script src="/studio/scroll.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Otelauta · R-Sona Studio</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell" data-view="fretboard">
+      <header class="topbar" aria-label="Otelautatyökalut">
+        <nav class="topnav" aria-label="Työkalut">
+          <button class="nav-button is-active" type="button" data-view="fretboard">
+            <span class="nav-icon" data-icon="fretboard" aria-hidden="true"></span>
+            Otelauta
+          </button>
+          <button class="nav-button" type="button" data-view="riff-lab">
+            <span class="nav-icon" data-icon="music-note" aria-hidden="true"></span>
+            Riffipaja
+          </button>
+          <button class="nav-button" type="button" data-view="translator">
+            <span class="nav-icon" data-icon="swap" aria-hidden="true"></span>
+            Muunnin
+          </button>
+        </nav>
+        <div class="top-actions" aria-label="Näkymäasetukset">
+          <label class="field compact theme-field">
+            <i data-icon="theme" aria-hidden="true"></i><span>Ulkoasu</span>
+            <select id="theme-select" aria-label="Ulkoasu" title="Ulkoasu">
+              <option value="system">Järjestelmä</option>
+              <option value="dark">Tumma</option>
+              <option value="light">Vaalea</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <button type="button" class="tuning-summary" aria-expanded="false" aria-controls="context-strip" title="Viritys, kielten määrä ja asteikko">
+        <span>
+          <span class="summary-label">Viritys · <span id="compact-strings"></span></span>
+          <span id="compact-tuning" translate="no"></span>
+        </span>
+        <span>
+          <span class="summary-label">Asteikko</span>
+          <span id="compact-scale"></span>
+        </span>
+        <span class="summary-action">
+          <span>Muuta</span><span>Sulje</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </span>
+      </button>
+      <section id="context-strip" class="context-strip" aria-label="Viritys, kielten määrä ja asteikko">
+        <label class="field">
+          <span id="tuning-label">Vire</span>
+          <select id="tuning-select"></select>
+        </label>
+        <label class="field compact">
+          <span>Kieliä</span>
+          <select id="string-count-select">
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <label class="field compact">
+          <span>Perusääni</span>
+          <select id="root-select"></select>
+        </label>
+        <label class="field scale-context">
+          <span>Asteikko</span>
+          <select id="scale-select"></select>
+        </label>
+        <label class="field custom-field">
+          <span>Oma vire</span>
+          <input id="custom-tuning" translate="no" type="text" inputmode="text" autocomplete="off" placeholder="CGCGCE" title="Sävelet paksuimmasta kielestä ohuimpaan, esim. CFCFAD" />
+        </label>
+        <div class="context-insight" id="context-insight"></div>
+      </section>
+
+      <section class="app-view is-active" data-view-panel="fretboard" aria-label="Otelauta">
+        <section class="panel fretboard-panel" id="fretboard" aria-label="Soitettava otelauta">
+          <div class="practice-selection" id="practice-selection" hidden>
+            <strong id="practice-notes" role="status"></strong>
+            <button type="button" class="ghost-button" id="clear-practice">Poista korostus</button>
+          </div>
+          <div class="fretboard-controls">
+            <div class="mode-tabs" id="mode-tabs" role="group" aria-label="Otelautanäkymä"></div>
+            <div class="view-controls">
+              <label class="toggle">
+                <input id="synesthesia-toggle" type="checkbox" checked />
+                <span>Värit ja muodot</span>
+              </label>
+              <label class="toggle">
+                <input id="labels-toggle" type="checkbox" checked />
+                <span>Nimet</span>
+              </label>
+              <label class="toggle">
+                <input id="lefty-toggle" type="checkbox" />
+                <span>Vasenkätinen</span>
+              </label>
+            </div>
+          </div>
+          <div class="fretboard-scroll" id="board-strip" data-pan tabindex="0" role="region" aria-label="Soitettava otelauta">
+            <div class="fret-number-row" id="fret-numbers" aria-hidden="true"></div>
+            <div class="fretboard" id="fretboard-grid"></div>
+            <div class="fret-inlay-row" id="fret-inlays" aria-hidden="true"></div>
+          </div>
+          <div class="active-tool" id="active-tool" hidden></div>
+          <div class="legend" id="legend"></div>
+          <div id="chord-guide" class="chord-guide" hidden></div>
+        </section>
+      </section>
+
+      <section class="app-view" data-view-panel="riff-lab" aria-label="Riffipaja">
+        <div class="workspace riff-lab-layout">
+          <div class="main-column">
+            <section class="panel tab-panel featured-riff-panel" aria-label="Tabulatuuri">
+              <div class="panel-header compact-header">
+                <div>
+                  <h2>Riffi</h2>
+                  <p id="riff-label">Open C</p>
+                </div>
+                <div class="riff-actions">
+                  <button class="icon-text-button" type="button" id="play-riff">
+                    <span data-icon="play" aria-hidden="true"></span>
+                    Soita riffi
+                  </button>
+                  <button class="ghost-button" type="button" id="new-riff" title="Uusi riffi" aria-label="Uusi riffi">
+                    <span data-icon="shuffle" aria-hidden="true"></span><span>Uusi riffi</span>
+                  </button>
+                  <button class="ghost-button" type="button" id="save-riff">Tallenna</button>
+                  <button class="icon-button" id="copy-tab" type="button" title="Kopioi tabi" aria-label="Kopioi tabi">
+                    <span data-icon="copy" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="riff-score">
+                <div class="riff-paper" id="generated-tab" data-pan role="group" translate="no"></div>
+                <div class="score-footer">
+                  <div class="score-transport">
+                    <button id="restart-riff" type="button" aria-label="Palaa alkuun" title="Palaa alkuun">
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg>
+                    </button>
+                    <span id="riff-position" translate="no"></span>
+                  </div>
+                  <span class="score-key"><span>PM · vaimennus</span><span>&gt; · aksentti</span></span>
+                  <button type="button" id="loop-bar">Kierrä tahtia</button>
+                </div>
+              </div>
+              <div class="riff-links">
+                <p class="riff-note" id="riff-note"></p>
+                <button type="button" class="ghost-button" id="jump-settings">Asetukset</button>
+                <button type="button" class="ghost-button" id="jump-saved"><span>Tallennetut</span> <span id="saved-count"></span></button>
+              </div>
+            </section>
+
+            <section class="panel practice-panel" id="practice" aria-label="Harjoittelu">
+              <div class="practice-block">
+                <h2>Metronomi</h2>
+                <div class="inline-controls metronome-controls">
+                  <button class="state-button is-on" type="button" id="metronome-toggle">Metronomi päällä</button>
+                  <label class="number-field">
+                    <span>Tempo</span>
+                    <input id="practice-tempo" type="number" min="40" max="240" step="1" />
+                  </label>
+                  <label class="field mini">
+                    <span>Tahtilaji</span>
+                    <select id="feel-select">
+                      <option value="2/4">2/4</option>
+                      <option value="3/4">3/4</option>
+                      <option value="4/4">4/4</option>
+                      <option value="5/4">5/4</option>
+                      <option value="6/8">6/8</option>
+                      <option value="5/8">5/8</option>
+                      <option value="7/8">7/8</option>
+                      <option value="9/8">9/8</option>
+                      <option value="11/8">11/8</option>
+                      <option value="12/8">12/8</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="practice-block">
+                <h2>Kiertoalue</h2>
+                <div class="inline-controls riff-playback-controls">
+                  <button class="state-button" type="button" id="loop-toggle" aria-pressed="false">Kierto pois</button>
+                  <div class="loop-range" aria-label="Kiertoalue">
+                    <label class="number-field">
+                      <span>Alku</span>
+                      <input id="loop-start" type="number" min="1" max="16" step="1" value="1" />
+                    </label>
+                    <label class="number-field">
+                      <span>Loppu</span>
+                      <input id="loop-end" type="number" min="1" max="16" step="1" value="16" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="practice-block actions-block">
+                <div class="edit-title"><h2>Muokkaus</h2><button class="undo-edit" type="button" id="undo-riff" disabled>Kumoa</button></div>
+                <div class="inline-controls">
+                  <button title="Karsi väli-iskuja ja soita yksi ääni kerrallaan" class="ghost-button green" type="button" id="make-easier">Helpota</button>
+                  <button title="Korosta iskuja, lisää kvinttejä ja vaimenna väli-iskuja" class="ghost-button red" type="button" id="make-uglier">Rujommaksi</button>
+                </div>
+              </div>
+              <div class="practice-block output-block">
+                <h2>Ääni</h2>
+                <label class="field mini output-voice-field">
+                  <span>Soitin</span>
+                  <select id="instrument-select">
+                    <option value="guitar" selected>Särökitara</option>
+                    <option value="fuzz">Fuzz</option>
+                    <option value="clean">Puhdas kitara</option>
+                    <option value="synth">Syntikka</option>
+                    <option value="bass">Basso</option>
+                    <option value="click">Klikki</option>
+                  </select>
+                </label>
+                <div class="meter-row">
+                  <span class="volume-symbol" data-icon="minus" aria-hidden="true"></span>
+                  <input id="volume-slider" aria-label="Äänenvoimakkuus" type="range" min="0" max="100" value="62" />
+                  <span class="volume-symbol" data-icon="plus" aria-hidden="true"></span>
+                </div>
+              </div>
+            </section>
+            <p class="tempo-hint">Riffi on 4/4. Tahtilaji muuttaa vain metronomin painotusta.</p>
+            <section class="panel riff-style-panel" aria-label="Riffityyli">
+              <div class="panel-header compact-header">
+                <div>
+                  <h2>Tyyli</h2>
+                  <p>Tyyli ohjaa riffin rytmiä, sävelvalintoja ja kielten käyttöä.</p>
+                </div>
+              </div>
+              <div class="segmented" id="style-tabs" aria-label="Riffityyli"></div>
+              <details class="genre-details">
+                <summary>Tyylin piirteet ja soittovinkit</summary>
+                <div class="genre-profile" id="genre-profile" aria-live="polite">
+                  <div class="genre-copy">
+                    <span class="genre-kicker">Tyylin piirteet</span>
+                    <h3 id="genre-title"></h3>
+                    <p id="genre-summary"></p>
+                  </div>
+                  <dl class="genre-facts" id="genre-facts"></dl>
+                </div>
+              </details>
+            </section>
+
+            <section class="insight-grid" id="theory">
+              <article class="panel explanation-panel">
+                <div class="section-title">
+                  <h2>Riffin idea</h2>
+                </div>
+                <h3 id="explanation-title"></h3>
+                <p id="explanation-body"></p>
+              </article>
+              <article class="panel active-notes-panel">
+                <div class="section-title">
+                  <h2>Asteikon sävelet</h2>
+                </div>
+                <div class="active-note-list" id="active-notes"></div>
+              </article>
+              <article class="panel targets-panel">
+                <div class="section-title">
+                  <h2>Harjoittele</h2>
+                </div>
+                <ul class="target-list" id="target-list"></ul>
+              </article>
+            </section>
+          </div>
+
+          <aside class="side-column">
+            <section class="panel generator-panel" aria-label="Riffin asetukset">
+              <div class="section-title danger-title">
+                <h2>Riffin asetukset</h2>
+              </div>
+              <label class="field stacked">
+                <span>Vaikeus</span>
+                <select id="difficulty-select">
+                  <option value="Easy">Helppo</option>
+                  <option value="Medium" selected>Keskitaso</option>
+                  <option value="Hard">Vaikea</option>
+                </select>
+              </label>
+              <label class="field stacked">
+                <span>Ääniala</span>
+                <select id="register-select">
+                  <option value="Style default" selected>Tyylin mukaan</option>
+                  <option value="Low">Matala</option>
+                  <option value="Middle">Keskellä</option>
+                  <option value="High">Korkea</option>
+                  <option value="Full">Koko ala</option>
+                </select>
+              </label>
+              <label class="field stacked">
+                <span>Pituus</span>
+                <select id="length-select">
+                  <option value="1">1 tahti</option>
+                  <option value="2" selected>2 tahtia</option>
+                  <option value="4">4 tahtia</option>
+                  <option value="8">8 tahtia</option>
+                </select>
+              </label>
+              <label class="field stacked">
+                <span>Tempo</span>
+                <select id="tempo-select"></select>
+              </label>
+              <label class="field stacked">
+                <span>Perusäänen toisto</span>
+                <select id="drone-select">
+                  <option value="0.25">Vähän</option>
+                  <option value="0.55" selected>Keskitaso</option>
+                  <option value="0.82">Paljon</option>
+                </select>
+              </label>
+              <label class="field stacked">
+                <span>Riitasointisuus</span>
+                <select id="dissonance-select">
+                  <option value="0.25">Mieto</option>
+                  <option value="0.55" selected>Keskitaso</option>
+                  <option value="0.85">Riitasointinen</option>
+                </select>
+              </label>
+              <label class="range-field">
+                <span>Vaimennus tallalta <strong id="palm-value">30%</strong></span>
+                <input id="palm-slider" type="range" min="0" max="100" value="30" />
+              </label>
+              <button class="primary-button generate-button" type="button" id="generate-riff">
+                Luo riffi
+                <span data-icon="shuffle" aria-hidden="true"></span>
+              </button>
+            </section>
+
+            <section class="panel saved-panel" aria-label="Tallennetut riffit">
+              <div class="section-title">
+                <h2>Tallennetut riffit</h2>
+                <button class="ghost-button compact-action" type="button" id="clear-saved-riffs">Tyhjennä</button>
+              </div>
+              <div class="saved-list" id="saved-list"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="app-view" data-view-panel="translator" aria-label="Muunnin">
+        <section class="panel translator-panel" id="translator" aria-label="Tabimuunnin">
+          <div class="panel-header compact-header">
+            <div>
+              <h1>Tabimuunnin</h1>
+              <p>Liitä yksi tabirivistö ja valitse sen lähtövire. Muunnin etsii sävelille paikat nauhoilta 0–17.</p>
+            </div>
+          </div>
+          <div class="translator-grid">
+            <section class="tab-column" aria-label="Alkuperäinen tabi">
+              <div class="tuning-tools">
+                <label class="field">
+                  <span>Lähtövire</span>
+                  <select id="source-tuning-select"></select>
+                </label>
+              </div>
+              <label class="tab-box">
+                <span>Alkuperäinen tabi <strong id="input-tuning"></strong></span>
+                <textarea data-pan id="tab-input" aria-describedby="translator-note" translate="no" spellcheck="false" wrap="off"></textarea>
+              </label>
+              <button class="primary-button" type="button" id="translate-tab"><span data-icon="swap" aria-hidden="true"></span>Muunna</button>
+            </section>
+            <section class="tab-column" aria-label="Muunnettu tabi">
+              <div class="tuning-tools" id="target-tuning-tools"></div>
+              <label class="tab-box">
+                <span>Muunnettu tabi <strong id="output-tuning"></strong></span>
+                <textarea data-pan id="tab-output" translate="no" wrap="off" readonly spellcheck="false"></textarea>
+              </label>
+              <button class="ghost-button icon-text-button copy-output-button" type="button" id="copy-translated-tab">
+                <span data-icon="copy" aria-hidden="true"></span>
+                Kopioi tulos
+              </button>
+            </section>
+          </div>
+          <p class="small-note" role="status" id="translator-note"></p>
+        </section>
+      </section>
+    </main>
+    <script src="./src/visual-config.js"></script>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
